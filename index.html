@@ -152,6 +152,27 @@ body.teen{--bg:light-dark(#f3f4f7,#0e1320);--ink:light-dark(#141b2d,#eef1f6);--c
 .fr>span:first-child{border-bottom:3px solid currentColor;padding:0 .2em}
 .fi{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.fi .fl{display:block;width:104px;height:4px;border-radius:2px;background:currentColor}
 .ans .fi input{width:96px;font-size:24px;padding:6px}.ans input.fw{width:80px}
+.sec .ill>svg{height:100px!important;width:auto!important;max-width:92%!important}
+.sec>.row:last-child{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;padding-top:6px}
+.sec>.row:last-child button{width:100%;min-height:54px;height:auto;margin:0;padding:10px 12px;font-size:19px;border-radius:16px;line-height:1.1}
+.sec>.row:last-child button:not(.big){box-shadow:0 5px 0 #0002}
+body.teen .sec>.row:last-child button{box-shadow:none;border-radius:10px}
+body.rep{background:#eef1f6}
+.rp,.rp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp{max-width:880px;margin:24px auto;background:#fff;color:#1d2b64;border-radius:18px;padding:40px 44px;box-shadow:0 2px 14px #0001;font-size:16px}
+.rp h1{font-size:30px;margin:0}.rp h2{font-size:20px;margin:28px 0 10px;border-bottom:3px solid #ffc93c;padding-bottom:4px}
+.rp .rhead{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1d2b64;padding-bottom:16px}.rp .rhead .sp{flex:1}
+.rp .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.rp .tile{background:#f4f6fb;border-radius:12px;padding:12px 14px}.rp .tile b{display:block;font-size:28px;line-height:1.1}.rp .tile span{font-size:13px;color:#56607e}
+.rp table{width:100%;border-collapse:collapse;font-size:15px}.rp th,.rp td{text-align:left;padding:7px 8px;border-bottom:1px solid #e3e7f0}.rp th{font-size:13px;color:#56607e}
+.rp .pbar{height:10px;background:#e3e7f0;border-radius:5px;min-width:90px;overflow:hidden}.rp .pbar i{display:block;height:100%;border-radius:5px}
+.rp .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.rp ul{margin:6px 0;padding-left:20px}.rp li{margin:3px 0}
+.rp .comment{min-height:90px;border:2px dashed #c9d0e0;border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+.rp .bdg{display:flex;flex-wrap:wrap;gap:10px}.rp .bdg div{display:flex;align-items:center;gap:6px;background:#f4f6fb;border-radius:10px;padding:4px 10px 4px 4px;font-size:14px}.rp .bdg svg{width:34px;height:34px}
+.rp .foot{margin-top:28px;font-size:12px;color:#7a839e}
+.rbar{max-width:880px;margin:20px auto 0;display:flex;gap:10px;flex-wrap:wrap}
+@media print{@page{size:A4;margin:12mm}body.rep{background:#fff}body.rep header,body.rep footer,.rbar,.toast,#net{display:none!important}.rp{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}.rp h2{break-after:avoid}.rp table,.rp .two,.rp .tiles{break-inside:avoid}}
+@media (max-width:640px){.rp{padding:22px 16px}.rp .tiles{grid-template-columns:1fr 1fr}.rp .two{grid-template-columns:1fr}}
 body.wide .wrap{max-width:none;padding-left:clamp(18px,3vw,48px);padding-right:clamp(18px,3vw,48px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -159,7 +180,7 @@ body.wide .wrap{max-width:none;padding-left:clamp(18px,3vw,48px);padding-right:c
 <body>
 <header class="top"><div class="wrap" id="topbar"><span class="logo">Cyferkowo</span></div></header>
 <main id="app"><div class="wrap band"><h2>Ładowanie Cyferkowa…</h2></div></main>
-<footer><div class="wrap">Cyferkowo · wersja 3.3. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
+<footer><div class="wrap">Cyferkowo · wersja 3.5. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -184,7 +205,7 @@ const KEY='cyferkowo-3-ustawienia';
 let DB={profiles:[],sound:true};
 try{const s=localStorage.getItem(KEY);if(s)DB.sound=JSON.parse(s).sound!==false}catch(e){}
 let ROLE=null,pushT=null,pushing=false,dirty=false;
-const DATA_KEYS=['points','streak','best','badges','lessons','stats','last'];
+const DATA_KEYS=['points','streak','best','badges','lessons','stats','last','hist','bdates'];
 function rowToP(r){const d=r.data||{};return Object.assign({points:0,streak:0,best:0,badges:[],lessons:[],stats:{},last:Date.now()},d,{id:r.id,login:r.login,name:r.name,role:r.role,age:r.age||undefined,klasa:r.klasa==null?undefined:r.klasa,color:r.color||'#1f8ff0',updated:r.updated_at,validUntil:r.valid_until||null})}
 function pToRow(p){const data={};DATA_KEYS.forEach(k=>data[k]=p[k]);return{data,age:p.age||null,klasa:p.klasa==null?null:p.klasa,color:p.color,updated_at:new Date().toISOString()}}
 async function push(){if(!sb||!me)return;if(pushing){dirty=true;return}pushing=true;dirty=false;const p=me;
@@ -724,7 +745,7 @@ addSec('mult',{name:'Tabliczka mnożenia i dzielenie',short:'Mnożenie',hex:'#19
 const COINS=[1,2,5,10,20,50,100,200,500],NOTES=[1000,2000,5000,10000,20000];
 const SHOP=[['zeszyt',350],['długopis',220],['ołówek',150],['gumka',90],['linijka',280],['blok',540],['kredki',1290],['bułka',80],['sok',320],['jabłko',120]];
 addSec('money',{name:'Pieniądze i zakupy',short:'Pieniądze',hex:'#2b8a3e',klasy:[1,2,3,4,5,6],desc:'Złote i grosze, reszta, ceny i co się bardziej opłaca.',
- ill:moneySvg([500,200,50]),
+ ill:moneySvg([500,200,50]).replace(/viewBox="[^"]*"/,'viewBox="2 2 192 68"'),
  lesson:[
   {t:'Monety i banknoty',h:`<p>W Polsce płacimy <b>złotymi</b> (zł) i <b>groszami</b> (gr).</p><p><b>1 zł = 100 gr</b></p><p>Monety: 1, 2, 5, 10, 20, 50 gr oraz 1, 2, 5 zł. Banknoty: 10, 20, 50, 100, 200 i 500 zł.</p>`,demo:moneySvg([1,2,5,10,20,50,100,200,500,1000,2000])},
   {t:'Liczenie pieniędzy',h:`<p>Zaczynaj od <b>największych</b> monet i banknotów, potem dodawaj mniejsze.</p><p>Ceny zapisujemy z przecinkiem: <b>3,50 zł</b> to 3 zł i 50 gr.</p>`,demo:`<div id="p2v"></div><button id="p2b">Losuj monety</button><p class="say" id="p2t"></p>`,
@@ -783,7 +804,7 @@ addSec('roman',{name:'Liczby rzymskie',short:'Rzymskie',hex:'#a61e4d',klasy:[3,4
    const c=R(lv===2?1:11,21);return IN(`Który to wiek: <b style="font-family:serif">${toRoman(c)}</b>?`,c,{post:'wiek',hint:'Zamień liczbę rzymską na arabską.',sol:`${toRoman(c)} wiek to <b>${c}</b> wiek.`})}]});
 
 addSec('temp',{name:'Termometr i liczby ujemne',short:'Liczby ujemne',hex:'#e03131',klasy:[3,5,6],desc:'Temperatury poniżej zera, oś liczbowa i działania na liczbach całkowitych.',
- ill:`<div style="transform:scale(.33);transform-origin:center">${thermoSvg(-5)}</div>`,
+ ill:thermoSvg(-5).replace(/viewBox="[^"]*"/,'viewBox="14 4 142 322"'),
  lesson:[
   {t:'Poniżej zera',h:`<p>Termometr ma <b>zero</b> w środku. Powyżej zera jest ciepło, poniżej – mróz.</p><p>Temperatury poniżej zera piszemy z <b>minusem</b>: −5°C czytamy „minus pięć stopni”.</p>`,demo:`<div class="row"><div id="th1"></div><div style="flex:1"><input type="range" id="th1r" min="-20" max="30" value="-5" aria-label="Temperatura"><p class="say" id="th1t"></p></div></div>`,
    init(){const f=()=>{const t=+$('#th1r').value;$('#th1').innerHTML=thermoSvg(t);$('#th1t').textContent=`${fmtI(t)}°C ${t<0?'– mróz':t===0?'– zero, woda zamarza':'– powyżej zera'}`};$('#th1r').oninput=f;f()}},
@@ -1236,7 +1257,7 @@ function topbar(){
 }
 async function logout(){if(me&&pushT){clearTimeout(pushT);await push()}me=null;ROLE=null;DB.profiles=[];try{await sb.auth.signOut()}catch(e){}go('login')}
 function go(v,extra={}){S.manage=false;Object.assign(S,{view:v},extra);render();window.scrollTo(0,0)}
-function render(){if(me)ensureStats(me);applyTheme();document.body.classList.toggle('wide',S.view==='teacher');topbar();({login:vLogin,home:vHome,section:vSection,teacher:vTeacher})[S.view]()}
+function render(){if(me)ensureStats(me);applyTheme();document.body.classList.toggle('wide',S.view==='teacher');document.body.classList.toggle('rep',S.view==='report');topbar();({login:vLogin,home:vHome,section:vSection,teacher:vTeacher,report:vReport})[S.view]()}
 
 function vLogin(){
  if(!sb){app.innerHTML=`<section class="band"><div class="wrap"><h1>Cyferkowo nie jest jeszcze połączone</h1><p>Brakuje adresu projektu Supabase i klucza publicznego w pliku strony (SUPA_URL i SUPA_KEY) albo nie wczytała się biblioteka Supabase. Sprawdź połączenie z internetem.</p></div></section>`;return}
@@ -1375,7 +1396,7 @@ function judge(ok,note=''){
  const st=me.stats[S.sec];
  if(ok){
   const pts=(S.tries||S.hint)?5:10;me.streak++;me.best=Math.max(me.best,me.streak);
-  const bonus=me.streak%5===0?5:0;me.points+=pts+bonus;st.ok++;st.tries++;st.lv[S.lv]++;me.last=Date.now();
+  const bonus=me.streak%5===0?5:0;me.points+=pts+bonus;st.ok++;st.tries++;st.lv[S.lv]++;me.last=Date.now();logHist(S.sec,1);
   S.done=true;S.okNow=true;sOk();confetti();
   const gotStar=st.lv[S.lv]===GOAL;
   fb('ok',`<b>${tx('Brawo!','Dobrze.')} +${pts} pkt${bonus?` i +${bonus} za serię ${me.streak}!`:''}</b><br>${S.task.sol}${note}`);
@@ -1387,7 +1408,7 @@ function judge(ok,note=''){
    fb('hint','<b>Jeszcze nie. Spróbuj ponownie!</b><br>'+S.task.hint);S.hint=S.hint;say(tx('Ups! Nic nie szkodzi – przeczytaj podpowiedź.','Jeszcze nie. Zajrzyj do podpowiedzi.'),'oops');$('#hb').disabled=true;
    if(!S.task.opts){($('#inp')||$('#fn'))?.select()}
   }else{
-   me.streak=0;st.tries++;S.done=true;S.okNow=false;save();
+   me.streak=0;st.tries++;logHist(S.sec,0);S.done=true;S.okNow=false;save();
    if(S.task.opts)S.task.opts.forEach((o,i)=>{if(o.ok)$(`[data-o="${i}"]`).classList.add('right')});
    fb('bad','<b>Tym razem się nie udało. Zobacz, jak to policzyć:</b><br>'+S.task.sol);say(tx('Następnym razem na pewno się uda!','Przejrzyj rozwiązanie i spróbuj następnego.'),'oops');
   }
@@ -1395,9 +1416,10 @@ function judge(ok,note=''){
  if(S.done){$('#chk').style.display='';$('#chk').textContent='Następne zadanie';$('#hb').disabled=true;$$('.opts button, #kz button').forEach(b=>b.disabled=true);$('#chk').focus();
   $$('.meta span')[1].textContent='Seria: '+me.streak;$$('.meta span')[2].textContent=me.points+' pkt';$$('.meta span')[0].textContent=`Do gwiazdki: ${Math.min(st.lv[S.lv],GOAL)}/${GOAL}`;topbar()}
 }
+function logHist(sec,ok){const d=isoDay(new Date());me.hist=me.hist||{};const h=me.hist[d]=me.hist[d]||{};const a=h[sec]=h[sec]||[0,0];a[0]+=ok;a[1]++;me.last=Date.now()}
 function checkBadges(){
  const fresh=BADGES.filter(b=>!me.badges.includes(b.id)&&b.t(me));
- fresh.forEach((b,i)=>{me.badges.push(b.id);setTimeout(()=>toast(b),600+i*2600)});
+ fresh.forEach((b,i)=>{me.badges.push(b.id);me.bdates=me.bdates||{};me.bdates[b.id]=isoDay(new Date());setTimeout(()=>toast(b),600+i*2600)});
  if(fresh.length)save();
 }
 function toast(b){sBadge();const t=document.createElement('div');t.className='toast';t.innerHTML=`${medal(b.c,b.g)}<div><b>Nowa odznaka: ${b.n}!</b><br>${b.d}</div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
@@ -1416,7 +1438,7 @@ async function vTeacher(){
  app.innerHTML=`<section class="band"><div class="wrap"><h1>Panel nauczyciela</h1><p>Wyniki wszystkich Twoich uczniów, zapisane w Supabase. Wiek decyduje o wyglądzie: do 10 lat wersja kolorowa z Miarkiem, od 11 lat spokojniejsza. Klasa „auto” wynika z wieku. „5/6” znaczy: 5 dobrych odpowiedzi na 6 zadań.</p>
  <div class="row" style="margin-bottom:16px"><button class="big" id="addk">Dodaj ucznia</button><button id="rf">Odśwież wyniki</button><button id="play">Ćwicz sam (podgląd zadań)</button></div>
  <div class="card scroll"><table><tr><th>Uczeń</th><th>Login</th><th>Wiek</th><th>Klasa</th><th>Punkty</th><th>Rozwiązane</th><th>Gwiazdki</th><th>Odznaki</th><th>Ostatnio</th><th>Ważne do</th><th></th></tr>
- ${DB.profiles.map(p=>`<tr><td><span class="av" style="background:${esc(p.color)};display:inline-grid;width:28px;height:28px;font-size:15px;vertical-align:middle">${esc(p.name[0].toUpperCase())}</span> <b>${esc(p.name)}</b></td><td><code>${esc(p.login)}</code></td><td><select data-age="${p.id}" aria-label="Wiek" ${sel}><option value="">?</option>${[6,7,8,9,10,11,12,13,14,15].map(a=>`<option ${a===p.age?'selected':''}>${a}</option>`).join('')}</select></td><td><select data-kls="${p.id}" aria-label="Klasa" ${sel}><option value="">auto</option>${[1,2,3,4,5,6,7,8].map(a=>`<option ${a===p.klasa?'selected':''}>${a}</option>`).join('')}</select></td><td>${p.points}</td><td>${pr(Object.values(p.stats).reduce((a,s)=>({ok:a.ok+s.ok,tries:a.tries+s.tries}),{ok:0,tries:0}))}<details><summary class="small">działy</summary>${Object.keys(SEC).filter(k=>p.stats[k]&&p.stats[k].tries).map(k=>`<div class="small">${SEC[k].short}: ${pr(p.stats[k])}</div>`).join('')||'<div class="small">jeszcze brak</div>'}</details></td><td>${Object.keys(SEC).reduce((a,k)=>a+stars(p,k),0)}</td><td>${p.badges.length}</td><td>${p.updated&&p.stats&&Object.values(p.stats).some(s=>s.tries)?new Date(p.last).toLocaleDateString('pl-PL'):'jeszcze nie ćwiczył(a)'}</td><td>${validCell(p)}</td><td style="white-space:nowrap"><button data-vd="${p.id}">Ważność</button> <button data-pw="${p.id}">Nowe hasło</button> <button data-del="${p.id}">Usuń</button></td></tr>`).join('')||'<tr><td colspan="11">Nie masz jeszcze uczniów. Kliknij „Dodaj ucznia”.</td></tr>'}</table></div>
+ ${DB.profiles.map(p=>`<tr><td><span class="av" style="background:${esc(p.color)};display:inline-grid;width:28px;height:28px;font-size:15px;vertical-align:middle">${esc(p.name[0].toUpperCase())}</span> <b>${esc(p.name)}</b></td><td><code>${esc(p.login)}</code></td><td><select data-age="${p.id}" aria-label="Wiek" ${sel}><option value="">?</option>${[6,7,8,9,10,11,12,13,14,15].map(a=>`<option ${a===p.age?'selected':''}>${a}</option>`).join('')}</select></td><td><select data-kls="${p.id}" aria-label="Klasa" ${sel}><option value="">auto</option>${[1,2,3,4,5,6,7,8].map(a=>`<option ${a===p.klasa?'selected':''}>${a}</option>`).join('')}</select></td><td>${p.points}</td><td>${pr(Object.values(p.stats).reduce((a,s)=>({ok:a.ok+s.ok,tries:a.tries+s.tries}),{ok:0,tries:0}))}<details><summary class="small">działy</summary>${Object.keys(SEC).filter(k=>p.stats[k]&&p.stats[k].tries).map(k=>`<div class="small">${SEC[k].short}: ${pr(p.stats[k])}</div>`).join('')||'<div class="small">jeszcze brak</div>'}</details></td><td>${Object.keys(SEC).reduce((a,k)=>a+stars(p,k),0)}</td><td>${p.badges.length}</td><td>${p.updated&&p.stats&&Object.values(p.stats).some(s=>s.tries)?new Date(p.last).toLocaleDateString('pl-PL'):'jeszcze nie ćwiczył(a)'}</td><td>${validCell(p)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;min-width:200px"><button data-rep="${p.id}">Raport</button> <button data-vd="${p.id}">Ważność</button> <button data-pw="${p.id}">Nowe hasło</button> <button data-del="${p.id}">Usuń</button></div></td></tr>`).join('')||'<tr><td colspan="11">Nie masz jeszcze uczniów. Kliknij „Dodaj ucznia”.</td></tr>'}</table></div>
  <p class="small" style="margin-top:20px">Uczeń loguje się na tej stronie swoim loginem i hasłem. Przechowujemy tylko imię lub pseudonim, login, wiek, klasę i wyniki zadań.</p></div></section>`;
  const upd=async(id,patch)=>{const{error}=await sb.from('profiles').update(patch).eq('id',id);if(error)netMsg('Nie udało się zapisać zmiany: '+error.message);else netMsg('')};
  $$('[data-kls]').forEach(s=>s.onchange=()=>{const p=DB.profiles.find(x=>x.id===s.dataset.kls);p.klasa=s.value?+s.value:undefined;upd(p.id,{klasa:p.klasa??null})});
@@ -1432,6 +1454,7 @@ async function vTeacher(){
   $('#vc').onclick=()=>m.remove();
   $('#vf').onsubmit=async e=>{e.preventDefault();$('#ve').textContent='';let vu;try{vu=readValidity(p.validUntil)}catch(err){$('#ve').textContent=err.message;return}
    $('#vs').disabled=true;try{await adminCall({action:'expiry',id:p.id,valid_until:vu});m.remove();vTeacher()}catch(err){$('#vs').disabled=false;$('#ve').textContent=err.message}}});
+ $$('[data-rep]').forEach(b=>b.onclick=()=>reportDialog(DB.profiles.find(x=>x.id===b.dataset.rep)));
  $('#addk').onclick=addStudent;$('#rf').onclick=vTeacher;$('#play').onclick=()=>{me.age=me.age||12;go('home')};
 }
 function daysLeft(d){const e=new Date(d),t=new Date();const n=Math.max(0,Math.round((new Date(e.getFullYear(),e.getMonth(),e.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5));return n===0?'do końca dnia':n===1?'1 dzień':n+' dni'}
@@ -1447,6 +1470,52 @@ function readValidity(cur){const v=(document.querySelector('input[name=vd]:check
  if(v==='date'){const s=$('#vdd').value;if(!s)throw new Error('Wybierz datę.');const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,23,59,59).toISOString()}
  const base=cur&&new Date(cur)>new Date()?new Date(cur):new Date();base.setMonth(base.getMonth()+(+v));base.setHours(23,59,59,0);return base.toISOString()}
 function validCell(p){if(!p.validUntil)return '<span class="small">bez limitu</span>';const past=new Date(p.validUntil)<=new Date();return past?`<b style="color:var(--bad)">wygasło ${new Date(p.validUntil).toLocaleDateString('pl-PL')}</b>`:new Date(p.validUntil).toLocaleDateString('pl-PL')}
+function reportDialog(p){const today=isoDay(new Date()),m1=new Date();m1.setMonth(m1.getMonth()-1);
+ const m=modal(`<h2>Raport dla rodzica: ${esc(p.name)}</h2><form id="rpf"><fieldset style="border:3px solid var(--line);border-radius:14px;padding:10px 14px"><legend><b>Okres</b></legend>
+ ${[['7','ostatnie 7 dni'],['30','ostatni miesiąc',1],['90','ostatnie 3 miesiące'],['all','cały czas'],['own','własny zakres']].map(([v,l,c])=>`<label style="display:flex;align-items:center;gap:10px;margin:6px 0"><input type="radio" name="rp" value="${v}" ${c?'checked':''} style="width:22px;height:22px;min-height:0;margin:0;flex:none"> ${l}</label>`).join('')}
+ <div class="row" style="margin-top:6px"><label>od <input type="date" id="rpa" value="${isoDay(m1)}" style="min-height:40px;font-size:16px"></label><label>do <input type="date" id="rpb" value="${today}" style="min-height:40px;font-size:16px"></label></div></fieldset>
+ <p><label>Komentarz nauczyciela (nieobowiązkowy)<br><textarea id="rpc" rows="4" style="width:100%;font:16px inherit;border-radius:14px;padding:10px;border:3px solid var(--line);background:var(--card);color:var(--ink)" placeholder="Np. Ola świetnie radzi sobie z ułamkami. Warto jeszcze poćwiczyć jednostki."></textarea></label></p>
+ <div class="row"><button class="big">Pokaż raport</button><button type="button" id="rpx">Anuluj</button></div></form>`);m.onclick=null;
+ $('#rpx').onclick=()=>m.remove();$$('#rpa,#rpb').forEach(i=>i.onfocus=()=>{$('input[name=rp][value=own]').checked=true});
+ $('#rpf').onsubmit=e=>{e.preventDefault();const v=$('input[name=rp]:checked').value;let from,to=today;
+  if(v==='own'){from=$('#rpa').value;to=$('#rpb').value||today;if(!from)return}else if(v==='all')from=null;else{const d=new Date();d.setDate(d.getDate()-(+v)+1);from=isoDay(d)}
+  const comment=$('#rpc').value.trim();m.remove();go('report',{rep:{p,from,to,all:v==='all',comment}})}}
+function vReport(){const R=S.rep;if(!R){go('teacher');return}const p=R.p;ensureStats(p);
+ const hist=p.hist||{},days=Object.keys(hist).sort(),inR=d=>(!R.from||d>=R.from)&&d<=R.to;
+ const per={};let active=0;days.filter(inR).forEach(d=>{let any=0;Object.entries(hist[d]).forEach(([k,a])=>{const x=per[k]=per[k]||[0,0];x[0]+=a[0];x[1]+=a[1];any+=a[1]});if(any)active++});
+ // dla "cały czas" bierzemy pełne liczniki (obejmują też czas sprzed zapisu historii)
+ if(R.all)Object.keys(SEC).forEach(k=>{const s=p.stats[k];if(s&&s.tries)per[k]=[s.ok,s.tries]});
+ const rows=Object.entries(per).filter(([k,a])=>a[1]&&SEC[k]).sort((a,b)=>b[1][1]-a[1][1]);
+ const T=rows.reduce((t,[k,a])=>[t[0]+a[0],t[1]+a[1]],[0,0]),pc=a=>a[1]?Math.round(a[0]/a[1]*100):0;
+ const strong=rows.filter(([k,a])=>a[1]>=5&&pc(a)>=80).slice(0,4),weak=rows.filter(([k,a])=>a[1]>=4&&pc(a)<65).sort((a,b)=>pc(a[1])-pc(b[1])).slice(0,4);
+ const firstDay=days[0],start=R.from||firstDay||R.to;
+ const period=R.all?(firstDay?`od ${fmtDate(firstDay)} do ${fmtDate(R.to)}`:'cały czas'):`${fmtDate(R.from)} – ${fmtDate(R.to)}`;
+ // wykres aktywności: dni (do 45) albo tygodnie
+ const D0=new Date(start+'T12:00'),D1=new Date(R.to+'T12:00'),nd=Math.max(1,Math.round((D1-D0)/864e5)+1),byWeek=nd>45;
+ const buckets=[];for(let i=0;i<nd;i+=byWeek?7:1){const a=new Date(D0);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+(byWeek?6:0));let ok=0,tr=0;for(const d=new Date(a);d<=b&&d<=D1;d.setDate(d.getDate()+1)){const h=hist[isoDay(d)];if(h)Object.values(h).forEach(x=>{ok+=x[0];tr+=x[1]})}buckets.push({a,ok,tr})}
+ const mx=Math.max(1,...buckets.map(b=>b.tr)),W=800,H=150,bw=W/buckets.length;
+ let chart='';buckets.forEach((b,i)=>{const h=b.tr/mx*(H-20),ho=b.ok/mx*(H-20),x=i*bw+bw*.15,w=Math.max(1,bw*.7);chart+=`<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#c9d6f5"/><rect x="${x.toFixed(1)}" y="${(H-ho).toFixed(1)}" width="${w.toFixed(1)}" height="${ho.toFixed(1)}" rx="2" fill="#17a673"><title>${b.a.toLocaleDateString('pl-PL')}: ${b.ok}/${b.tr}</title></rect>`});
+ const lab=i=>buckets[i]?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+16}" text-anchor="middle" font-size="12" fill="#56607e">${buckets[i].a.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})}</text>`:'';
+ const ticks=[0,Math.floor(buckets.length/2),buckets.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(lab).join('');
+ const bInR=p.badges.filter(id=>{const d=(p.bdates||{})[id];return R.all||(d&&inR(d))});
+ const bOld=R.all?[]:p.badges.filter(id=>!bInR.includes(id));
+ const bh=ids=>ids.map(id=>BADGES.find(b=>b.id===id)).filter(Boolean).map(b=>`<div>${medal(b.c,b.g)}<span><b>${b.n}</b>${(p.bdates||{})[b.id]?' · '+new Date(p.bdates[b.id]).toLocaleDateString('pl-PL'):''}</span></div>`).join('');
+ const lvName=k=>{const n=stars(p,k);return n?['','poziom 1 zaliczony','poziomy 1–2 zaliczone','wszystkie 3 poziomy'][n]:'w trakcie'};
+ const noHist=!R.all&&!days.length;
+ app.innerHTML=`<div class="rbar"><button class="big" id="rpp">Drukuj / zapisz jako PDF</button><button id="rpe">Zmień komentarz</button><button id="rpbk">Wróć do panelu</button></div>
+ <article class="rp"><div class="rhead">${logoMark()}<div><div style="font-weight:800;font-size:20px">Cyferkowo</div><div class="small" style="color:#56607e">Raport postępów ucznia</div></div><span class="sp"></span><div style="text-align:right"><h1>${esc(p.name)}</h1><div style="color:#56607e">${p.age?p.age+' lat · ':''}klasa ${p.klasa||Math.min(8,Math.max(1,(p.age||10)-6))}<br>${period}</div></div></div>
+ <div class="tiles"><div class="tile"><b>${T[1]}</b><span>rozwiązanych zadań</span></div><div class="tile"><b>${T[1]?pc(T)+'%':'–'}</b><span>poprawnych odpowiedzi</span></div><div class="tile"><b>${R.all&&!days.length?'–':active}</b><span>dni z ćwiczeniami</span></div><div class="tile"><b>${p.points}</b><span>punktów łącznie</span></div></div>
+ ${noHist?'<p style="margin-top:20px">W tym okresie nie ma jeszcze zapisanych ćwiczeń.</p>':''}
+ <h2>Aktywność</h2>${buckets.some(b=>b.tr)?`<svg viewBox="0 0 ${W} ${H+22}" style="width:100%;height:auto">${chart}${ticks}</svg><p class="small" style="color:#56607e;margin:4px 0 0"><span style="display:inline-block;width:12px;height:12px;background:#17a673;border-radius:3px;vertical-align:-1px"></span> poprawne &nbsp; <span style="display:inline-block;width:12px;height:12px;background:#c9d6f5;border-radius:3px;vertical-align:-1px"></span> wszystkie zadania, ${byWeek?'tygodniowo':'dziennie'}</p>`:'<p>Brak ćwiczeń w wybranym okresie.</p>'}
+ <h2>Wyniki w działach</h2>${rows.length?`<table><tr><th>Dział</th><th>Zadania</th><th>Poprawne</th><th style="width:30%">Skuteczność</th><th>Postęp w dziale</th></tr>${rows.map(([k,a])=>{const v=pc(a),c=v>=80?'#17a673':v>=60?'#f2a100':'#e5484d';return `<tr><td><b>${SEC[k].name}</b></td><td>${a[1]}</td><td>${a[0]}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="flex:1"><i style="width:${v}%;background:${c}"></i></div><b>${v}%</b></div></td><td class="small">${lvName(k)}</td></tr>`}).join('')}</table>`:'<p>Brak rozwiązanych zadań w tym okresie.</p>'}
+ <div class="two"><div><h2>Mocne strony</h2>${strong.length?`<ul>${strong.map(([k,a])=>`<li><b>${SEC[k].name}</b>: ${pc(a)}% poprawnych</li>`).join('')}</ul>`:'<p class="small">Za mało zadań, żeby wskazać mocne strony (potrzeba min. 5 zadań w dziale i 80% poprawnych).</p>'}</div>
+ <div><h2>Nad czym popracować</h2>${weak.length?`<ul>${weak.map(([k,a])=>`<li><b>${SEC[k].name}</b>: ${pc(a)}% poprawnych</li>`).join('')}</ul>`:'<p class="small">Brak działów z wynikiem poniżej 65%. Świetnie!</p>'}</div></div>
+ <h2>Odznaki ${R.all?'':'zdobyte w tym okresie'}</h2>${bInR.length?`<div class="bdg">${bh(bInR)}</div>`:'<p class="small">Brak nowych odznak w tym okresie.</p>'}${bOld.length?`<p class="small" style="margin-top:10px">Wcześniej zdobyte: ${bOld.map(id=>(BADGES.find(b=>b.id===id)||{}).n).filter(Boolean).join(', ')}.</p>`:''}
+ <h2>Komentarz nauczyciela</h2><div class="comment" id="rpcm">${R.comment?esc(R.comment):'<span style="color:#9aa3bd">(brak komentarza)</span>'}</div>
+ <p class="foot">Raport wygenerowany ${fmtDate(new Date())} w Cyferkowie. Skuteczność = odsetek zadań rozwiązanych poprawnie (także po podpowiedzi). Szczegółowa historia dzienna zapisuje się od wersji 3.5 (grudzień 2026).</p></article>`;
+ $('#rpp').onclick=()=>window.print();$('#rpbk').onclick=()=>go('teacher');
+ $('#rpe').onclick=()=>{const m=modal(`<h2>Komentarz nauczyciela</h2><textarea id="rpc2" rows="6" style="width:100%;font:16px inherit;border-radius:14px;padding:10px;border:3px solid var(--line);background:var(--card);color:var(--ink)">${esc(R.comment)}</textarea><div class="row" style="margin-top:10px"><button class="big" id="rpok">Zapisz</button><button id="rpcx">Anuluj</button></div>`);$('#rpcx').onclick=()=>m.remove();$('#rpok').onclick=()=>{R.comment=$('#rpc2').value.trim();m.remove();vReport()}};
+}
 function genPass(){const w=['kot','las','miś','żaba','sowa','lis','rak','jeż'].map(x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace('ł','l'));return pick(w)+pick(w)+R(10,99)}
 function slug(s){return s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'').slice(0,20)}
 function addStudent(){let col=COLORS[DB.profiles.length%COLORS.length],age=0;

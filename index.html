@@ -159,7 +159,7 @@ body.wide .wrap{max-width:none;padding-left:clamp(18px,3vw,48px);padding-right:c
 <body>
 <header class="top"><div class="wrap" id="topbar"><span class="logo">Cyferkowo</span></div></header>
 <main id="app"><div class="wrap band"><h2>Ładowanie Cyferkowa…</h2></div></main>
-<footer><div class="wrap">Cyferkowo · wersja 3.2. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
+<footer><div class="wrap">Cyferkowo · wersja 3.3. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -1240,13 +1240,13 @@ function render(){if(me)ensureStats(me);applyTheme();document.body.classList.tog
 
 function vLogin(){
  if(!sb){app.innerHTML=`<section class="band"><div class="wrap"><h1>Cyferkowo nie jest jeszcze połączone</h1><p>Brakuje adresu projektu Supabase i klucza publicznego w pliku strony (SUPA_URL i SUPA_KEY) albo nie wczytała się biblioteka Supabase. Sprawdź połączenie z internetem.</p></div></section>`;return}
- app.innerHTML=`<section class="band hero"><div class="wrap"><div class="masc">${heroArt()}</div><div><h1>Witaj w Cyferkowie!</h1><p style="font-size:20px">Krótkie lekcje i dużo zadań z matematyki dla klas 1–8. <b>Zaloguj się</b> loginem i hasłem, które dostałeś od nauczyciela.</p></div></div></section>
+ app.innerHTML=`<section class="band hero"><div class="wrap"><div class="masc">${heroArt()}</div><div><h1>Witaj w Cyferkowie!</h1><p style="font-size:20px">Krótkie lekcje i dużo zadań z matematyki dla klas 1–8. <b>Zaloguj się</b> loginem i hasłem, które dostałeś od administratora.</p></div></div></section>
  <section class="band"><div class="wrap"><form id="lf" class="card" style="max-width:460px"><h2 style="margin-top:0">Logowanie</h2>
  <p><label>Login<br><input id="ll" autocomplete="username" autocapitalize="none" spellcheck="false" required style="width:100%"></label></p>
  <p><label>Hasło<br><input id="lp" type="password" autocomplete="current-password" required style="width:100%"></label></p>
  <p id="le" style="color:var(--bad);font-weight:800;margin:4px 0" role="alert"></p>
  <button class="big" id="lb">Wejdź</button></form>
- <p class="small" style="margin-top:20px">Nie pamiętasz hasła? Poproś nauczyciela, ustawi Ci nowe.</p></div></section>`;
+ <p class="small" style="margin-top:20px">Nie pamiętasz hasła? Skontaktuj się z administratorem, ustawi Ci nowe.</p></div></section>`;
  $('#ll').focus();
  $('#lf').onsubmit=async e=>{e.preventDefault();const l=$('#ll').value.trim().toLowerCase(),pw=$('#lp').value;if(!l||!pw)return;
   $('#lb').disabled=true;$('#le').textContent='';
@@ -1267,7 +1267,7 @@ async function loadMe(){
  }
  if(!row){const{data:vu}=await sb.rpc('my_valid_until');
   if(vu&&new Date(vu)<=new Date()){app.innerHTML=`<section class="band"><div class="wrap"><div class="card" style="max-width:560px"><h2 style="margin-top:0">Okres ważności konta minął. Skontaktuj się z administratorem.</h2><button class="big" id="lo">Wyloguj</button></div></div></section>`;$('#lo').onclick=logout;return}}
- if(!row){app.innerHTML=`<div class="wrap band"><h2>To konto nie ma profilu w Cyferkowie</h2><p>Poproś nauczyciela o pomoc.</p><button id="lo">Wyloguj</button></div>`;$('#lo').onclick=logout;return}
+ if(!row){app.innerHTML=`<div class="wrap band"><h2>To konto nie ma profilu w Cyferkowie</h2><p>Skontaktuj się z administratorem.</p><button id="lo">Wyloguj</button></div>`;$('#lo').onclick=logout;return}
  ROLE=row.role;me=rowToP(row);ensureStats(me);
  if(ROLE==='teacher'){go('teacher');return}
  login(me)
@@ -1282,7 +1282,7 @@ function curKl(){return me.klasa!=null?me.klasa:Math.min(8,Math.max(1,(me.age||1
 function vHome(){
  const kl=curKl(),list=Object.entries(SEC).filter(([k,s])=>!kl||s.klasy.includes(kl));
  const b=BADGES.filter(x=>me.badges.includes(x.id)).length;
- app.innerHTML=`<section class="band hero"><div class="wrap"><div class="masc">${heroArt()}</div><div><h1>Cześć, ${esc(me.name)}!</h1><p style="font-size:20px">Co dziś ćwiczymy? Wybierz klasę i dział. Najpierw obejrzyj krótką lekcję, potem rozwiązuj zadania i zbieraj gwiazdki.</p><div class="meta"><span>${me.points} punktów</span><span>${b} z ${BADGES.length} odznak</span><span>Najdłuższa seria: ${me.best}</span></div></div></div></section>
+ app.innerHTML=`<section class="band hero"><div class="wrap"><div class="masc">${heroArt()}</div><div><h1>Cześć, ${esc(me.name)}!</h1><p style="font-size:20px">Co dziś ćwiczymy? Wybierz klasę i dział. Najpierw obejrzyj krótką lekcję, potem rozwiązuj zadania i zbieraj gwiazdki.</p><div class="meta"><span>${me.points} punktów</span><span>${b} z ${BADGES.length} odznak</span><span>Najdłuższa seria: ${me.best}</span>${ROLE==='student'&&me.validUntil?`<span>Konto ważne jeszcze: ${daysLeft(me.validUntil)}</span>`:''}</div></div></div></section>
  <section class="band"><div class="wrap"><div class="klasy" role="tablist" aria-label="Klasa">${[1,2,3,4,5,6,7,8].map(n=>`<button data-kl="${n}" class="${n===kl?'on':''}">Klasa ${n}</button>`).join('')}<button data-kl="0" class="${kl===0?'on':''}">Wszystkie</button></div>
  ${list.length?'':'<p class="card">Działy dla tej klasy pojawią się w kolejnej wersji Cyferkowa. Wybierz inną klasę.</p>'}<div class="grid3">${list.map(([k,s])=>{const st=me.stats[k],n=stars(me,k);return `<div class="card sec" style="--c:${s.c}"><div class="ill">${s.ill||ill(k)}</div><h3>${s.name}</h3><p class="small" style="margin:0">Klasy ${s.klasy.length>1?s.klasy[0]+'–'+s.klasy[s.klasy.length-1]:s.klasy[0]}</p><p style="margin:0">${s.desc}</p><div class="stars">${[0,1,2].map(i=>star(i<n)).join('')}</div><div class="bar"><i style="width:${Math.min(100,Math.round(([1,2,3].reduce((a,l)=>a+Math.min(GOAL,st.lv[l]),0))/(3*GOAL)*100))}%"></i></div><p class="small" style="margin:0">Rozwiązane: ${st.ok}${me.lessons.includes(k)?' · lekcja przeczytana':''}</p><div class="row"><button data-k="${k}" data-t="lesson">Lekcja</button><button class="big" data-k="${k}" data-t="tasks" style="background:${s.hex};box-shadow:none">Zadania</button></div></div>`}).join('')}</div>
  <h2 style="margin-top:40px">Moje odznaki</h2><div class="badges">${BADGES.map(x=>`<div class="badge ${me.badges.includes(x.id)?'':'off'}">${medal(x.c,x.g)}<b>${x.n}</b><br>${x.d}</div>`).join('')}</div></div></section>`;
@@ -1434,6 +1434,7 @@ async function vTeacher(){
    $('#vs').disabled=true;try{await adminCall({action:'expiry',id:p.id,valid_until:vu});m.remove();vTeacher()}catch(err){$('#vs').disabled=false;$('#ve').textContent=err.message}}});
  $('#addk').onclick=addStudent;$('#rf').onclick=vTeacher;$('#play').onclick=()=>{me.age=me.age||12;go('home')};
 }
+function daysLeft(d){const e=new Date(d),t=new Date();const n=Math.max(0,Math.round((new Date(e.getFullYear(),e.getMonth(),e.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5));return n===0?'do końca dnia':n===1?'1 dzień':n+' dni'}
 function fmtDate(d){return new Date(d).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})}
 function isoDay(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function validityHtml(cur,extend){const def=new Date();def.setMonth(def.getMonth()+1);

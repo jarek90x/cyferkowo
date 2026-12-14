@@ -152,13 +152,14 @@ body.teen{--bg:light-dark(#f3f4f7,#0e1320);--ink:light-dark(#141b2d,#eef1f6);--c
 .fr>span:first-child{border-bottom:3px solid currentColor;padding:0 .2em}
 .fi{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.fi .fl{display:block;width:104px;height:4px;border-radius:2px;background:currentColor}
 .ans .fi input{width:96px;font-size:24px;padding:6px}.ans input.fw{width:80px}
+body.wide .wrap{max-width:none;padding-left:clamp(18px,3vw,48px);padding-right:clamp(18px,3vw,48px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="top"><div class="wrap" id="topbar"><span class="logo">Cyferkowo</span></div></header>
 <main id="app"><div class="wrap band"><h2>Ładowanie Cyferkowa…</h2></div></main>
-<footer><div class="wrap">Cyferkowo · wersja 3.1. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
+<footer><div class="wrap">Cyferkowo · wersja 3.2. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -1235,7 +1236,7 @@ function topbar(){
 }
 async function logout(){if(me&&pushT){clearTimeout(pushT);await push()}me=null;ROLE=null;DB.profiles=[];try{await sb.auth.signOut()}catch(e){}go('login')}
 function go(v,extra={}){S.manage=false;Object.assign(S,{view:v},extra);render();window.scrollTo(0,0)}
-function render(){if(me)ensureStats(me);applyTheme();topbar();({login:vLogin,home:vHome,section:vSection,teacher:vTeacher})[S.view]()}
+function render(){if(me)ensureStats(me);applyTheme();document.body.classList.toggle('wide',S.view==='teacher');topbar();({login:vLogin,home:vHome,section:vSection,teacher:vTeacher})[S.view]()}
 
 function vLogin(){
  if(!sb){app.innerHTML=`<section class="band"><div class="wrap"><h1>Cyferkowo nie jest jeszcze połączone</h1><p>Brakuje adresu projektu Supabase i klucza publicznego w pliku strony (SUPA_URL i SUPA_KEY) albo nie wczytała się biblioteka Supabase. Sprawdź połączenie z internetem.</p></div></section>`;return}
@@ -1265,7 +1266,7 @@ async function loadMe(){
   if(ok)({data:row}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle());
  }
  if(!row){const{data:vu}=await sb.rpc('my_valid_until');
-  if(vu&&new Date(vu)<=new Date()){app.innerHTML=`<section class="band"><div class="wrap"><div class="card" style="max-width:560px"><h2 style="margin-top:0">Twoje konto wygasło</h2><p>Konto było ważne do <b>${fmtDate(vu)}</b>. Poproś nauczyciela o przedłużenie, a potem zaloguj się ponownie.</p><button class="big" id="lo">Wyloguj</button></div></div></section>`;$('#lo').onclick=logout;return}}
+  if(vu&&new Date(vu)<=new Date()){app.innerHTML=`<section class="band"><div class="wrap"><div class="card" style="max-width:560px"><h2 style="margin-top:0">Okres ważności konta minął. Skontaktuj się z administratorem.</h2><button class="big" id="lo">Wyloguj</button></div></div></section>`;$('#lo').onclick=logout;return}}
  if(!row){app.innerHTML=`<div class="wrap band"><h2>To konto nie ma profilu w Cyferkowie</h2><p>Poproś nauczyciela o pomoc.</p><button id="lo">Wyloguj</button></div>`;$('#lo').onclick=logout;return}
  ROLE=row.role;me=rowToP(row);ensureStats(me);
  if(ROLE==='teacher'){go('teacher');return}

@@ -185,7 +185,7 @@ body.wide .wrap{max-width:none;padding-left:clamp(18px,3vw,48px);padding-right:c
 <body>
 <header class="top"><div class="wrap" id="topbar"><span class="logo">Cyferkowo</span></div></header>
 <main id="app"><div class="wrap band"><h2>Ładowanie Cyferkowa…</h2></div></main>
-<footer><div class="wrap">Cyferkowo · wersja 3.6. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
+<footer><div class="wrap">Cyferkowo · wersja 3.7. Postęp zapisuje się na Twoim koncie w Cyferkowie.</div></footer>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -524,7 +524,23 @@ const FRACX=[
   if(T===6){const a=R(2,5),q=pick([2,3,4,5]);return{q:`Wstążkę o długości ${a} m pocięto na kawałki po ${fr(1,q)} m. Ile jest kawałków?`,vis:'',ans:a*q,post:'',hint:`W 1 metrze mieści się ${q} kawałków po ${fr(1,q)} m.`,sol:`${a} : ${fr(1,q)} = ${a} · ${q} = <b>${a*q}</b>`}}
   const k=R(2,6),pr=R(150,450);return{q:`Za ${k} zeszytów zapłacono ${fmtS(k*pr,2)} zł. Ile kosztuje jeden zeszyt?`,vis:'',ans:pr/100,post:'zł',hint:`Podziel kwotę przez ${k}.`,sol:`${fmtS(k*pr,2)} : ${k} = <b>${fmtS(pr,2)} zł</b>`}}];
 const EXTRA={round:ROUNDX,units:UNITX,scale:SCALEX,frac:FRACX};
-function makeTask(sec,lv){const exP=sec==='frac'?.6:.5;for(let t=0;t<30;t++){let T;if(EXTRA[sec].length&&Math.random()<exP)T=pick(EXTRA[sec])(lv);else T=GEN[sec](lv);if(!T)continue;const key=(T.kind||'')+T.q.replace(/<[^>]+>|[\d,\s]/g,'').slice(0,18);if(key===S.lastKey&&t<29)continue;S.lastKey=key;return T}}
+/* v3.7: losowanie metodą worka – każdy wzór zadania raz na rundę, w losowej kolejności */
+const TASKS={},BAG={},NOPE={};
+function taskPatterns(sec,nope=new Set()){if(TASKS[sec])return TASKS[sec].filter(f=>!nope.has(f));const ex=(EXTRA[sec]||[]).filter(f=>!nope.has(f));if(!ex.length)return[GEN[sec]];
+ const exP=sec==='frac'?.6:.5,k=Math.max(1,Math.round(ex.length*(1-exP)/exP));return nope.has(GEN[sec])?ex:ex.concat(Array(k).fill(GEN[sec]))}
+function fillBag(b,list){const cnt=new Map(),q=[];list.forEach(f=>cnt.set(f,(cnt.get(f)||0)+1));let prev=b.last,left=list.length;
+ while(left){let c=[...cnt].filter(([f,n])=>n&&f!==prev);if(!c.length)c=[...cnt].filter(([f,n])=>n);
+  const top=c.reduce((a,x)=>x[1]>a[1]?x:a);let f=top[0];
+  if(top[1]*2<=left){let r=Math.random()*c.reduce((s,x)=>s+x[1],0);for(const[g,n]of c)if((r-=n)<0){f=g;break}}
+  q.push(f);cnt.set(f,cnt.get(f)-1);prev=f;left--}
+ b.q=q}
+function drawPattern(sec,lv){const id=sec+'|'+lv,nope=NOPE[id]=NOPE[id]||new Set();const list=taskPatterns(sec,nope);if(!list.length)return null;
+ const b=BAG[id]=BAG[id]||{q:[],last:null};b.q=b.q.filter(f=>!nope.has(f));if(!b.q.length)fillBag(b,list);return{f:b.q.shift(),b,nope}}
+function makeTask(sec,lv){const keyOf=T=>(T.kind||'')+T.q.replace(/<[^>]+>|[\d,\s]/g,'').slice(0,18);
+ for(let n=0;n<60;n++){const d=drawPattern(sec,lv);if(!d)break;let T=null;
+  for(let t=0;t<40;t++){const x=d.f(lv);if(!x)continue;T=x;if(keyOf(x)!==S.lastKey)break}
+  if(!T){d.nope.add(d.f);continue}d.b.last=d.f;S.lastKey=keyOf(T);return T}
+ for(let t=0;t<200;t++){const T=(EXTRA[sec].length&&Math.random()<.5?pick(EXTRA[sec]):GEN[sec])(lv);if(T){S.lastKey=keyOf(T);return T}}}
 
 
 /* ---------- lessons ---------- */
@@ -584,7 +600,7 @@ LESSON.frac=[
 /* ---------- v2: section registry ---------- */
 SEC.round.klasy=[4,5];SEC.units.klasy=[2,3,4,5];SEC.scale.klasy=[4,5,6];SEC.frac.klasy=[4,5,6];
 function addSec(k,o){SEC[k]={name:o.name,short:o.short||o.name,c:o.hex,hex:o.hex,desc:o.desc,klasy:o.klasy,ill:o.ill};
- GEN[k]=lv=>{for(let i=0;i<40;i++){const t=pick(o.tasks)(lv);if(t)return t}};EXTRA[k]=[];LESSON[k]=o.lesson}
+ GEN[k]=lv=>{for(let i=0;i<40;i++){const t=pick(o.tasks)(lv);if(t)return t}};EXTRA[k]=[];TASKS[k]=o.tasks;LESSON[k]=o.lesson}
 function ensureStats(p){p.stats=p.stats||{};Object.keys(SEC).forEach(k=>{p.stats[k]=p.stats[k]||newStats()});p.lessons=p.lessons||[];p.badges=p.badges||[]}
 const plural=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
 const IN=(q,ans,o={})=>Object.assign({q,vis:'',ans},o);
